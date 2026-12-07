@@ -1,0 +1,6 @@
+# Validated on Python 3.11.18, Windows CPU.
+numpy==1.26.4
+opencv-python==4.11.0.86
+openmim==0.3.9
+mmengine==0.10.7
+mmdet==3.3.0

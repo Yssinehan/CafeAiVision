@@ -1,0 +1,5 @@
+# Optional RF-DETR runtime; keep separate from the existing application env.
+# Verified against PyPI metadata on 2026-11-19: RF-DETR 1.12.1, Python >=3.10,
+# torch >=2.2, Apache-2.0 package/model for RF-DETR Nano.
+rfdetr==1.12.1
+psutil>=5.9,<8

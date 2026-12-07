@@ -1,0 +1,9 @@
+# Pour la détection vidéo réelle + dashboard ; le mode demo utilise uniquement Python standard.
+ultralytics>=8.3,<9
+PyYAML>=6,<7
+lap>=0.5.12
+opencv-python>=4.8,<5
+streamlit>=1.35,<2
+streamlit-drawable-canvas>=0.9.3,<0.10
+streamlit-image-coordinates>=0.4,<1
+pandas>=2.2,<3
