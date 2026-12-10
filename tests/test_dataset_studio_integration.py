@@ -14,6 +14,7 @@ def test_dashboard_navigation_pages_render_without_exceptions():
 
     for page in (
         "Dashboard",
+        "Détection photo",
         "Calibration",
         "Analyse vidéo",
         "Évaluation",

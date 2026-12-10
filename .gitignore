@@ -1,39 +1,85 @@
-# Generated caches / environments
+# ——— Environnements et caches ———
 .venv/
 .venv-*/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+*.log
+*.tmp
+*.bak
+*.bak_*
+
+# ——— Outils locaux (agents, éditeurs) ———
 .agents/
 .claude/
-# Private data and big local artifacts
+.github/modernize/
+skills-lock.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ——— Dataset, vidéos et résultats (privés, jamais sur GitHub) ———
 data/
+datasets/
 dataset_studio_nouveau/
-outputs/
 annotations/
+outputs/
+exports/
+runs/
+reports/
+sample_data/
 video/
 videos/
-exports/
+comparaison_deepstream_*/
+RAPPORT_PHASE28.json
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+*.tfrecord
+*.parquet
+*.npz
+*.h5
+
+# ——— Poids des modèles ———
 models/
 *.pt
 *.pth
 *.onnx
 *.ckpt
 *.safetensors
-*.mp4
-*.avi
-*.mov
-*.mkv
-*.zip
-sample_data/
-reports/
-comparaison_deepstream_*/
-RAPPORT_PHASE28.json
-# Secrets
+*.engine
+
+# ——— Données d'exécution (activité, caisse) ———
+.cafevision-data/
+*.sqlite3
+*.sqlite3-*
+*.db
+pos_secrets.json
+
+# ——— Secrets, clés API, certificats, déploiement ———
 .env
 .env.*
+.env*.local
+.local-certs/
+.streamlit/secrets.toml
 *.pem
 *.key
-.DS_Store
+*.crt
+*.p12
+*.pfx
+*.jks
+*.secret
+credentials*.json
+secrets*.json
+deploy/

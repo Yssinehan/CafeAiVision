@@ -15,10 +15,21 @@ def main():
     sub = parser.add_subparsers(dest='action', required=True)
     p = sub.add_parser('demo', help='Simuler 7 services et 5 ventes (sans IA)')
     p.add_argument('--out', default='outputs/demo')
+    p = sub.add_parser('live', help='Détecter les contenants en direct avec la webcam')
+    p.add_argument('--camera', type=int, default=0, help='Numéro de la caméra')
+    p.add_argument('--model', help='Chemin des poids YOLO')
+    p.add_argument('--conf', type=float, default=.25, help='Seuil de confiance')
     p = sub.add_parser('analyze', help='Analyser une vidéo réelle avec YOLO/ByteTrack')
     p.add_argument('--video', required=True)
     p.add_argument('--out', default='outputs/reel')
-    p.add_argument('--model', default='yolo11n.pt')
+    p.add_argument(
+        '--model',
+        default=None,
+        help=(
+            'Chemin des poids YOLO. Défaut : CAFEVISION_MODEL_PATH si défini, '
+            'sinon yolo11n.pt.'
+        ),
+    )
     p.add_argument(
         '--detector',
         choices=['yolo', 'rtmdet_tiny'],
@@ -61,8 +72,20 @@ def main():
     args = parser.parse_args()
     if args.action == 'demo':
         result = run_demo(args.out)
+    elif args.action == 'live':
+        from .live import run_live
+        from .video import default_yolo_model_path
+        try:
+            run_live(
+                args.camera,
+                model_path=args.model or default_yolo_model_path(),
+                confidence=args.conf,
+            )
+        except (OSError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+        return
     elif args.action == 'analyze':
-        from .video import analyze_video, resolve_detector
+        from .video import analyze_video, default_yolo_model_path, resolve_detector
         line_start = args.line_start
         line_end = args.line_end
         service_side = args.service_side
@@ -88,7 +111,12 @@ def main():
             detector = resolve_detector(args.detector, project_config)
         except ValueError as exc:
             parser.error(str(exc))
-        result = analyze_video(args.video, output=args.out, model_path=args.model,
+        model_path = (
+            args.model
+            if args.model is not None
+            else default_yolo_model_path()
+        )
+        result = analyze_video(args.video, output=args.out, model_path=model_path,
                                axis=args.axis, line_pos=args.line,
                                direction=args.direction, conf=args.conf,
                                max_frames=args.max_frames,

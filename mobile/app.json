@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "CaféVision",
+    "slug": "cafevision",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CaféVision utilise vos photos uniquement pour les analyser.",
+          "microphonePermission": false,
+          "cameraPermission": "CaféVision utilise la caméra pour photographier le comptoir et l’analyser."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "CaféVision utilise la caméra pour analyser les contenants en direct.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0908",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "backgroundColor": "#0a0908"
+  }
+}

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0908">
+  <title>CaféVision — Vision Core</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <aside class="rail">
+    <a class="brand" href="#/dashboard" aria-label="CaféVision — tableau de bord">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f4c27a"/>
+            <stop offset="1" stop-color="#c9781f"/>
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="24" r="21" fill="none" stroke="url(#brandGrad)" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <circle cx="24" cy="24" r="15.5" fill="none" stroke="url(#brandGrad)" stroke-width="2"/>
+        <ellipse cx="24" cy="24" rx="7.5" ry="10.5" fill="url(#brandGrad)" transform="rotate(28 24 24)"/>
+        <path d="M27.2 14.6c-3.6 3.2-2.4 6.4-3.6 9.6s-4.6 4.4-6 8.6" fill="none" stroke="#0a0908" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">CaféVision</span>
+        <span class="brand-sub">Vision Core</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Modules">
+      <a class="nav-item" href="#/dashboard" data-route="dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/></svg>
+        <span class="nav-label">Tableau de bord</span>
+        <span class="nav-index">01</span>
+      </a>
+      <a class="nav-item" href="#/photo" data-route="photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2l1.4-1.6h4.2L15.5 5h2A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12" r="3.6"/></svg>
+        <span class="nav-label">Analyse photo</span>
+        <span class="nav-index">02</span>
+      </a>
+      <a class="nav-item" href="#/live" data-route="live">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="nav-label">Live tracking</span>
+        <span class="nav-index">03</span>
+      </a>
+      <a class="nav-item" href="#/pos" data-route="pos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4.5l2 1.3 2-1.3 2 1.3 2-1.3 2 1.3 2-1.3 2 1.3V21l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3z"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/></svg>
+        <span class="nav-label">Caisse</span>
+        <span class="nav-index">04</span>
+      </a>
+    </nav>
+
+    <section class="rail-status" aria-label="État du système">
+      <p class="micro">Système</p>
+      <dl class="status-list">
+        <div><dt>Serveur</dt><dd id="rail-server">—</dd></div>
+        <div><dt>Modèle</dt><dd id="rail-model">—</dd></div>
+        <div><dt>Accès</dt><dd id="rail-access">—</dd></div>
+      </dl>
+      <button class="btn btn-ghost btn-small" id="lock-button" type="button" hidden>Verrouiller</button>
+    </section>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <p class="eyebrow" id="view-eyebrow">Module 01 · Supervision</p>
+        <h1 id="view-title">Tableau de bord</h1>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill" id="status-pill" data-state="pending"><span class="pill-dot"></span><span id="status-text">Connexion…</span></span>
+        <time class="clock" id="clock">--:--:--</time>
+      </div>
+    </header>
+
+    <!-- 01 · Tableau de bord -->
+    <section class="view" id="view-dashboard" data-view="dashboard">
+      <div class="kpis">
+        <article class="panel kpi">
+          <p class="micro">Analyses</p>
+          <p class="kpi-value" id="kpi-analyses">—</p>
+          <p class="kpi-sub" id="kpi-analyses-sub">photos · images live</p>
+        </article>
+        <article class="panel kpi">
+          <p class="micro">Contenants détectés</p>
+          <p class="kpi-value" id="kpi-objects">—</p>
+          <p class="kpi-sub" id="kpi-objects-sub">toutes sources</p>
+        </article>
+        <article class="panel kpi">
+          <p class="micro">Latence d’inférence</p>
+          <p class="kpi-value"><span id="kpi-latency">—</span><span class="kpi-unit">ms</span></p>
+          <p class="kpi-sub" id="kpi-latency-sub">médiane · p95</p>
+        </article>
+        <article class="panel kpi">
+          <p class="micro">Confiance moyenne</p>
+          <p class="kpi-value"><span id="kpi-confidence">—</span><span class="kpi-unit">%</span></p>
+          <p class="kpi-sub">sur l’ensemble des détections</p>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel chart-panel">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Activité</p>
+              <h2>Images analysées par minute</h2>
+            </div>
+            <p class="panel-note">60 dernières minutes</p>
+          </header>
+          <div class="chart" id="timeline-chart" role="img" aria-label="Images analysées par minute sur les 60 dernières minutes"></div>
+          <details class="data-table">
+            <summary>Voir les données</summary>
+            <div class="table-scroll"><table id="timeline-table"><thead><tr><th>Minute</th><th>Images</th><th>Contenants</th></tr></thead><tbody></tbody></table></div>
+          </details>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Répartition</p>
+              <h2>Contenants par classe</h2>
+            </div>
+          </header>
+          <div class="class-bars" id="class-bars"></div>
+          <p class="micro sub-head">Confiance moyenne par classe</p>
+          <div class="class-bars" id="confidence-bars"></div>
+          <details class="data-table">
+            <summary>Voir les données</summary>
+            <div class="table-scroll"><table id="class-table"><thead><tr><th>Classe</th><th>Détections</th><th>Confiance moy.</th></tr></thead><tbody></tbody></table></div>
+          </details>
+        </article>
+      </div>
+
+      <div class="grid-2 grid-2-wide">
+        <article class="panel">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Journal</p>
+              <h2>Dernières analyses photo</h2>
+            </div>
+            <a class="link" href="#/photo">Nouvelle analyse →</a>
+          </header>
+          <ol class="feed" id="recent-feed"></ol>
+        </article>
+
+        <article class="panel core">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Vision Core</p>
+              <h2>Moteur de détection</h2>
+            </div>
+          </header>
+          <div class="core-orbit" aria-hidden="true">
+            <span class="orbit orbit-1"></span><span class="orbit orbit-2"></span><span class="orbit orbit-3"></span>
+            <span class="core-dot" id="core-dot"></span>
+          </div>
+          <dl class="spec-list">
+            <div><dt>Modèle</dt><dd id="core-model">—</dd></div>
+            <div><dt>Disponibilité</dt><dd id="core-uptime">—</dd></div>
+            <div><dt>Historique</dt><dd id="core-history">—</dd></div>
+            <div><dt>Images stockées</dt><dd>Aucune — métadonnées uniquement</dd></div>
+          </dl>
+          <ul class="legend" id="class-legend" aria-label="Classes détectées"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02 · Analyse photo -->
+    <section class="view" id="view-photo" data-view="photo" hidden>
+      <div class="workspace">
+        <div class="panel stage-panel">
+          <div class="stage" id="photo-stage" data-state="empty">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <button class="dropzone" id="dropzone" type="button">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 40V16m0 0-9 9m9-9 9 9"/><path d="M14 38v6a6 6 0 0 0 6 6h24a6 6 0 0 0 6-6v-6"/></svg>
+              <span class="dropzone-title">Déposez une image ici</span>
+              <span class="dropzone-sub">ou cliquez pour parcourir · JPEG, PNG, HEIC, WebP, AVIF, TIFF… · 15 Mo max</span>
+            </button>
+            <div class="frame" id="photo-frame" hidden>
+              <img id="photo-image" alt="Image sélectionnée">
+              <div class="overlay" id="photo-overlay"></div>
+              <div class="scanner" aria-hidden="true"></div>
+            </div>
+            <p class="stage-fallback" id="photo-fallback" hidden>Aperçu indisponible dans ce navigateur. L’image sera décodée et annotée par le serveur.</p>
+          </div>
+          <input type="file" id="photo-input" accept="image/*,.heic,.heif,.avif,.jxl,.tif,.tiff,.bmp" hidden>
+        </div>
+
+        <aside class="panel side">
+          <section class="side-block">
+            <p class="micro">Source</p>
+            <p class="file-name" id="file-name">Aucune image sélectionnée</p>
+            <p class="file-meta" id="file-meta">L’image est analysée en mémoire, jamais enregistrée.</p>
+          </section>
+
+          <section class="side-block">
+            <label class="slider-label" for="photo-confidence">
+              <span class="micro">Seuil de confiance</span>
+              <output id="photo-confidence-value">25 %</output>
+            </label>
+            <input class="slider" type="range" id="photo-confidence" min="0.05" max="0.95" step="0.05" value="0.25">
+          </section>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="analyze-button" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg>
+              Analyser l’image
+            </button>
+            <button class="btn btn-ghost" id="reset-button" type="button" disabled>Nouvelle image</button>
+          </div>
+
+          <p class="alert" id="photo-error" role="alert" hidden></p>
+
+          <section class="side-block results" id="photo-results" hidden>
+            <div class="result-head">
+              <p class="micro">Résultat</p>
+              <p class="result-latency" id="photo-latency"></p>
+            </div>
+            <p class="result-count"><span id="photo-count">0</span> <span id="photo-count-label">contenant détecté</span></p>
+            <ul class="detections" id="photo-detections"></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 03 · Live tracking -->
+    <section class="view" id="view-live" data-view="live" hidden>
+      <div class="workspace">
+        <div class="panel stage-panel">
+          <div class="stage live-stage" id="live-stage" data-state="idle">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div class="live-rig">
+              <div class="hud hud-top">
+                <span class="rec" id="live-rec"><span class="rec-dot"></span>LIVE</span>
+                <span class="hud-readout">FPS <b id="hud-fps">0.0</b></span>
+                <span class="hud-readout">LAT <b id="hud-latency">—</b></span>
+                <span class="hud-readout">INF <b id="hud-inference">—</b></span>
+                <span class="hud-readout">RES <b id="hud-resolution">—</b></span>
+              </div>
+              <div class="live-frame" id="live-frame">
+                <video id="live-video" playsinline muted></video>
+                <div class="overlay" id="live-overlay"></div>
+                <div class="reticle" aria-hidden="true"></div>
+                <div class="live-status" id="live-status" data-kind="warming" role="status" aria-live="polite">
+                  <span class="live-status-icon" aria-hidden="true"></span>
+                  <span class="live-status-text">
+                    <b id="live-status-title">Initialisation du modèle</b>
+                    <small id="live-status-sub">Premier lancement : jusqu’à 20 s</small>
+                  </span>
+                </div>
+              </div>
+              <div class="hud hud-bottom">
+                <span class="hud-readout">IMAGES <b id="hud-frames">0</b></span>
+                <span class="hud-readout">SUIVIS <b id="hud-tracked">0</b></span>
+                <span class="hud-readout">UNIQUES <b id="hud-unique">0</b></span>
+              </div>
+            </div>
+            <div class="live-idle" id="live-idle">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="6"/><path d="M32 4v8M32 52v8M4 32h8M52 32h8"/></svg>
+              <p class="dropzone-title">Caméra en veille</p>
+              <p class="dropzone-sub">Démarrez le suivi pour détecter les contenants en temps réel.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel side">
+          <div class="actions">
+            <button class="btn btn-primary" id="live-toggle" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+              <span id="live-toggle-label">Démarrer le suivi</span>
+            </button>
+          </div>
+
+          <section class="side-block">
+            <label class="slider-label" for="live-camera"><span class="micro">Caméra</span></label>
+            <select class="select" id="live-camera"><option value="">Caméra par défaut</option></select>
+          </section>
+
+          <section class="side-block">
+            <label class="slider-label" for="live-confidence">
+              <span class="micro">Seuil de confiance</span>
+              <output id="live-confidence-value">35 %</output>
+            </label>
+            <input class="slider" type="range" id="live-confidence" min="0.05" max="0.95" step="0.05" value="0.35">
+          </section>
+
+          <label class="switch">
+            <input type="checkbox" id="live-confirm" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span class="switch-text">
+              <span>Confirmation sur 2 images</span>
+              <small>Masque les détections isolées</small>
+            </span>
+          </label>
+
+          <p class="alert" id="live-error" role="alert" hidden></p>
+
+          <section class="side-block">
+            <p class="micro">Session — contenants uniques</p>
+            <ul class="session-counts" id="session-counts"></ul>
+          </section>
+
+          <section class="side-block grow">
+            <p class="micro">Journal de suivi</p>
+            <ol class="event-log" id="event-log"><li class="empty-line">Aucun évènement pour l’instant.</li></ol>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <!-- 04 · Caisse -->
+    <section class="view" id="view-pos" data-view="pos" hidden>
+      <div class="pos-toolbar">
+        <div class="segmented" id="pos-period" role="group" aria-label="Période">
+          <button type="button" data-period="today" aria-pressed="true">Aujourd’hui</button>
+          <button type="button" data-period="24h" aria-pressed="false">24 h</button>
+          <button type="button" data-period="7d" aria-pressed="false">7 jours</button>
+          <button type="button" data-period="30d" aria-pressed="false">30 jours</button>
+        </div>
+        <button class="btn btn-primary btn-compact" id="pos-connect-open" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Connecter une caisse
+        </button>
+      </div>
+
+      <article class="panel pos-links">
+        <header class="panel-head">
+          <div>
+            <p class="micro">Liaisons</p>
+            <h2>Caisses connectées</h2>
+          </div>
+          <p class="panel-note" id="pos-links-note">Synchronisation automatique</p>
+        </header>
+        <ul class="link-cards" id="pos-links"></ul>
+      </article>
+
+      <div class="kpis">
+        <article class="panel kpi">
+          <p class="micro">Chiffre d’affaires</p>
+          <p class="kpi-value"><span id="pos-kpi-revenue">—</span><span class="kpi-unit" id="pos-kpi-currency"></span></p>
+          <p class="kpi-sub" id="pos-kpi-revenue-sub">ventes encaissées</p>
+        </article>
+        <article class="panel kpi">
+          <p class="micro">Tickets</p>
+          <p class="kpi-value" id="pos-kpi-tickets">—</p>
+          <p class="kpi-sub" id="pos-kpi-tickets-sub">ventes distinctes</p>
+        </article>
+        <article class="panel kpi">
+          <p class="micro">Panier moyen</p>
+          <p class="kpi-value"><span id="pos-kpi-basket">—</span><span class="kpi-unit" id="pos-kpi-basket-unit"></span></p>
+          <p class="kpi-sub">par ticket</p>
+        </article>
+        <article class="panel kpi">
+          <p class="micro">Boissons vendues</p>
+          <p class="kpi-value" id="pos-kpi-drinks">—</p>
+          <p class="kpi-sub" id="pos-kpi-drinks-sub">tasses · bouteilles · verres</p>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel chart-panel">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Caisse × caméra</p>
+              <h2>Boissons vendues et passages filmés</h2>
+            </div>
+            <ul class="legend" aria-label="Légende">
+              <li class="chip"><span class="swatch swatch-sold"></span>Vendues</li>
+              <li class="chip"><span class="swatch swatch-seen"></span>Vues par la caméra</li>
+              <li class="chip"><span class="coverage-key"></span>Caméra active</li>
+            </ul>
+          </header>
+          <div class="chart" id="pos-chart" role="img" aria-label="Boissons vendues et passages vus par la caméra sur la période"></div>
+          <details class="data-table">
+            <summary>Voir les données</summary>
+            <div class="table-scroll"><table id="pos-chart-table"><thead><tr><th>Période</th><th>Vendues</th><th>Vues</th><th>Caméra (min)</th></tr></thead><tbody></tbody></table></div>
+          </details>
+        </article>
+
+        <article class="panel recon">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Rapprochement</p>
+              <h2>Ventes ↔ passages</h2>
+            </div>
+            <label class="window-select">
+              <span class="micro">Fenêtre</span>
+              <select class="select select-small" id="pos-window">
+                <option value="120">± 2 min</option>
+                <option value="300" selected>± 5 min</option>
+                <option value="600">± 10 min</option>
+                <option value="900">± 15 min</option>
+              </select>
+            </label>
+          </header>
+          <div class="recon-gauge" id="recon-gauge">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="gauge-track" cx="60" cy="60" r="50"/>
+              <circle class="gauge-fill" id="recon-gauge-fill" cx="60" cy="60" r="50"/>
+            </svg>
+            <div class="gauge-label">
+              <span class="gauge-value" id="recon-rate">—</span>
+              <span class="gauge-caption">des passages<br>rapprochés</span>
+            </div>
+          </div>
+          <dl class="recon-stats">
+            <div data-tone="good"><dt>Rapprochés</dt><dd id="recon-matched">—</dd></div>
+            <div data-tone="warn"><dt>Passages sans vente</dt><dd id="recon-unsold">—</dd></div>
+            <div data-tone="muted"><dt>Ventes sans passage filmé</dt><dd id="recon-unseen">—</dd></div>
+            <div data-tone="muted"><dt>Ventes caméra éteinte</dt><dd id="recon-outside">—</dd></div>
+          </dl>
+          <div class="class-bars" id="recon-containers"></div>
+          <p class="recon-warning" id="recon-warning"></p>
+          <details class="data-table" id="recon-review-box">
+            <summary>Passages à vérifier</summary>
+            <ol class="review-list" id="recon-review"></ol>
+          </details>
+        </article>
+      </div>
+
+      <div class="grid-2 grid-2-wide">
+        <article class="panel">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Catalogue</p>
+              <h2>Produits → contenant attendu</h2>
+            </div>
+            <p class="panel-note" id="mapping-note">—</p>
+          </header>
+          <p class="panel-intro">La caméra reconnaît des contenants, la caisse des produits. Indiquez dans quoi chaque produit est servi : les suggestions automatiques sont marquées « auto ».</p>
+          <div class="mapping-scroll"><table class="mapping" id="pos-mapping"><thead><tr><th>Produit</th><th>Vendus</th><th>Servi dans</th></tr></thead><tbody></tbody></table></div>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head">
+            <div>
+              <p class="micro">Journal de caisse</p>
+              <h2>Derniers tickets</h2>
+            </div>
+          </header>
+          <ol class="feed tickets" id="pos-tickets"></ol>
+          <p class="micro sub-head">Meilleures ventes</p>
+          <div class="class-bars" id="pos-top"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="gate connect" id="connect" hidden>
+    <div class="connect-card panel" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+      <button class="icon-button connect-close" id="connect-close" type="button" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="connect-step" id="connect-step-pick">
+        <p class="micro">Nouvelle liaison</p>
+        <h2 id="connect-title">Connecter une caisse</h2>
+        <p class="gate-text">Choisissez votre caisse puis collez sa clé API. La clé est vérifiée, puis conservée uniquement sur le serveur CaféVision — jamais dans le navigateur.</p>
+        <input class="input" id="connect-search" type="search" placeholder="Rechercher une caisse…" autocomplete="off" spellcheck="false">
+        <ul class="provider-grid" id="provider-grid"></ul>
+        <p class="connect-foot">Votre caisse n’apparaît pas ? Le <b>webhook universel</b> et l’<b>import CSV</b> fonctionnent avec toutes les caisses.</p>
+      </div>
+
+      <div class="connect-step" id="connect-step-form" hidden>
+        <button class="link back-link" id="connect-back" type="button">← Toutes les caisses</button>
+        <div class="provider-head">
+          <span class="monogram" id="connect-monogram"></span>
+          <div>
+            <p class="micro" id="connect-kind">Connexion par clé API</p>
+            <h2 id="connect-name">—</h2>
+          </div>
+        </div>
+        <p class="help-box" id="connect-help"></p>
+        <form class="connect-form" id="connect-form" autocomplete="off"></form>
+        <div class="connect-result" id="connect-result" hidden></div>
+        <p class="alert" id="connect-error" role="alert" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="gate" id="gate" hidden>
+    <div class="gate-card panel" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <svg class="gate-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.5" r="1.2"/></svg>
+      <p class="micro">Accès protégé</p>
+      <h2 id="gate-title">Clé d’accès requise</h2>
+      <p class="gate-text">Ce serveur CaféVision est privé. Saisissez la clé d’accès fournie par l’administrateur.</p>
+      <input class="input" id="gate-input" type="password" autocomplete="current-password" placeholder="Clé d’accès" spellcheck="false">
+      <p class="alert" id="gate-error" role="alert" hidden></p>
+      <button class="btn btn-primary" id="gate-submit" type="button">Déverrouiller</button>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

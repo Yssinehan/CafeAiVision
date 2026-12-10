@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from collections.abc import Mapping, Sequence
 
 
-COCO_CONTAINER_CLASSES = {'cup', 'wine glass', 'bottle'}
+COCO_CONTAINER_CLASSES = {'cup', 'wine glass', 'bottle', 'glass'}
 KNOWN_BEVERAGES = {'espresso', 'cafe_au_lait', 'the', 'jus', 'eau', 'soda'}
 
 

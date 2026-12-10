@@ -57,7 +57,12 @@ from cafevision.model_benchmark import (
     render_comparison_frame,
     run_benchmark,
 )
-from cafevision.video import DEFAULT_DETECTOR, DETECTOR_CHOICES
+from cafevision.photo import decode_uploaded_photo, predict_photo
+from cafevision.video import (
+    DEFAULT_DETECTOR,
+    DETECTOR_CHOICES,
+    default_yolo_model_path,
+)
 
 from dataset_studio_app import render_dataset_studio
 
@@ -74,6 +79,104 @@ def _read_video_frame(video_path: str, frame_index: int):
     if not ok:
         raise RuntimeError(f'Lecture de l’image {frame_index} impossible')
     return frame, frame_count
+
+
+@st.cache_resource(show_spinner=False)
+def _load_photo_model(weights: str):
+    from ultralytics import YOLO
+
+    return YOLO(weights)
+
+
+def _photo_detection_page():
+    st.header('Détection sur photo')
+    st.caption(
+        'Importez une image ou prenez une photo avec le téléphone. '
+        'L’image est analysée en mémoire et n’est pas enregistrée par CaféVision.'
+    )
+    source = st.radio(
+        'Source de l’image',
+        ('Importer une photo', 'Prendre une photo'),
+        horizontal=True,
+        key='photo-source',
+    )
+    if source == 'Importer une photo':
+        photo = st.file_uploader(
+            'Choisir une image',
+            type=['jpg', 'jpeg', 'png', 'webp'],
+            key='photo-upload',
+        )
+    else:
+        photo = st.camera_input('Prendre une photo', key='photo-camera')
+
+    model_path = st.text_input(
+        'Checkpoint YOLO local',
+        value=default_yolo_model_path(),
+        help='Chemin vers best.pt, par exemple models/beverage_v1/best.pt.',
+    )
+    confidence = st.slider(
+        'Confiance minimale',
+        min_value=0.05,
+        max_value=0.95,
+        value=0.25,
+        step=0.05,
+        key='photo-confidence',
+    )
+
+    if photo is None:
+        st.info('Choisissez une image ou prenez une photo pour commencer.')
+        return
+
+    try:
+        image = decode_uploaded_photo(photo.getvalue())
+    except ValueError as exc:
+        st.error(str(exc))
+        return
+
+    st.image(image, caption='Photo sélectionnée', use_container_width=True)
+    if not st.button('Analyser la photo', type='primary', key='analyze-photo'):
+        return
+
+    weights = Path(model_path).expanduser()
+    if not weights.is_file():
+        st.error(
+            f'Modèle introuvable : {weights}. Placez best.pt dans le projet '
+            'ou corrigez le chemin du checkpoint.'
+        )
+        return
+
+    try:
+        with st.spinner('Analyse de la photo…'):
+            model = _load_photo_model(str(weights))
+            result = predict_photo(model, image, confidence=confidence)
+    except (OSError, RuntimeError, ValueError) as exc:
+        st.error(f'Analyse impossible : {exc}')
+        return
+
+    annotated = result.plot()[:, :, ::-1]
+    st.image(
+        annotated,
+        caption='Détections du modèle',
+        channels='RGB',
+        use_container_width=True,
+    )
+    boxes = result.boxes
+    if boxes is None or len(boxes) == 0:
+        st.info('Aucun contenant détecté au seuil choisi.')
+        return
+
+    rows = [
+        {
+            'Objet': result.names[int(class_id)],
+            'Confiance': f'{float(score):.0%}',
+        }
+        for class_id, score in zip(
+            boxes.cls.int().tolist(),
+            boxes.conf.tolist(),
+        )
+    ]
+    st.metric('Contenants détectés', len(rows))
+    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
 
 def _calibration_page(*, analysis_page=False):
@@ -1258,6 +1361,7 @@ page = st.sidebar.radio(
     'Navigation',
     [
         'Dashboard',
+        'Détection photo',
         'Calibration',
         'Analyse vidéo',
         'Annotation Ground Truth',
@@ -1266,6 +1370,9 @@ page = st.sidebar.radio(
         'DATASET STUDIO',
     ]
 )
+if page == 'Détection photo':
+    _photo_detection_page()
+    st.stop()
 if page in {'Calibration', 'Analyse vidéo'}:
     _calibration_page(analysis_page=page == 'Analyse vidéo')
     st.stop()

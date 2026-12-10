@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime, timezone
 import logging
+import os
 from pathlib import Path
 from typing import Any
 from .counting import LineCounter, Observation
@@ -15,6 +16,11 @@ logger = logging.getLogger(__name__)
 
 DETECTOR_CHOICES = ('yolo', 'rtmdet_tiny')
 DEFAULT_DETECTOR = 'yolo'
+DEFAULT_YOLO_MODEL = 'yolo11n.pt'
+
+
+def default_yolo_model_path() -> str:
+    return os.environ.get('CAFEVISION_MODEL_PATH', DEFAULT_YOLO_MODEL)
 
 
 def validate_detector(detector: str) -> str:
@@ -93,7 +99,7 @@ def _track_rtmdet_detections(
 
 def analyze_video(video_path: str, *, output: str = 'outputs/reel',
                   source_name: str | None = None,
-                  model_path: str = 'yolo11n.pt', axis: str = 'x',
+                  model_path: str | None = None, axis: str = 'x',
                   line_pos: float = .5, direction: str = 'positive',
                   conf: float = .25, save_video: bool = True, device: str = 'cpu',
                   max_frames: int = 0,
@@ -106,6 +112,8 @@ def analyze_video(video_path: str, *, output: str = 'outputs/reel',
     if not path.is_file():
         raise FileNotFoundError(f'Vidéo introuvable : {path}')
     detector = validate_detector(detector)
+    if model_path is None:
+        model_path = default_yolo_model_path()
     try:
         import cv2
         import numpy as np

@@ -28,6 +28,7 @@ from cafevision.tracking import TrackHistory
 from cafevision.video import (
     _track_rtmdet_detections,
     analyze_video,
+    default_yolo_model_path,
     resolve_detector,
 )
 from cafevision.diagnostic import diagnose_error
@@ -49,20 +50,29 @@ class DetectionTests(unittest.TestCase):
 
     def test_decodes_relevant_objects_and_ignores_unrelated_classes(self):
         boxes = SimpleNamespace(
-            xyxy=self.Tensor([[10.8, 20.2, 60.9, 80.1], [1, 2, 3, 4], [5, 6, 7, 8]]),
-            cls=self.Tensor([39, 0, 41]),
-            conf=self.Tensor([.91, .99, .75]),
-            id=self.Tensor([12, 4, 13]),
+            xyxy=self.Tensor([
+                [10.8, 20.2, 60.9, 80.1],
+                [1, 2, 3, 4],
+                [5, 6, 7, 8],
+                [8, 9, 10, 11],
+            ]),
+            cls=self.Tensor([39, 0, 41, 2]),
+            conf=self.Tensor([.91, .99, .75, .88]),
+            id=self.Tensor([12, 4, 13, 14]),
         )
         result = SimpleNamespace(boxes=boxes)
 
         detections = decode_detections(
-            result, {39: 'bottle', 0: 'person', 41: 'cup'}
+            result, {39: 'bottle', 0: 'person', 41: 'cup', 2: 'glass'}
         )
 
         self.assertEqual(
             [(d.visual_category, d.beverage_type, d.track_id) for d in detections],
-            [('bottle', 'unknown', 12), ('cup', 'unknown', 13)],
+            [
+                ('bottle', 'unknown', 12),
+                ('cup', 'unknown', 13),
+                ('glass', 'unknown', 14),
+            ],
         )
         self.assertEqual(
             (detections[0].x1, detections[0].y1, detections[0].x2, detections[0].y2),
@@ -92,6 +102,16 @@ class VideoInputTests(unittest.TestCase):
         ultralytics = ModuleType('ultralytics')
         ultralytics.YOLO = lambda model_path: model_path
         self.modules = {'cv2': cv2, 'ultralytics': ultralytics}
+
+    def test_default_model_path_uses_environment_override(self):
+        with patch.dict(
+            'os.environ',
+            {'CAFEVISION_MODEL_PATH': 'models/beverage_v1/best.pt'},
+        ):
+            self.assertEqual(
+                default_yolo_model_path(),
+                'models/beverage_v1/best.pt',
+            )
 
     def test_missing_video_raises_file_not_found(self):
         with tempfile.TemporaryDirectory() as tmp:
